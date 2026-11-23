@@ -191,24 +191,41 @@ html, body, .stApp {
     color: #ffffff;
 }
 [data-testid="stAppViewContainer"] [data-testid="stDateInput"] [data-testid="stDateInputField"],
+[data-testid="stSidebar"] [data-testid="stDateInput"] [data-testid="stDateInputField"],
 [data-testid="stAppViewContainer"] [data-testid="stSelectbox"] > div > div,
-[data-testid="stAppViewContainer"] [data-testid="stMultiSelect"] > div > div {
+[data-testid="stSidebar"] [data-testid="stSelectbox"] > div > div,
+[data-testid="stAppViewContainer"] [data-testid="stMultiSelect"] > div > div,
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] > div > div {
     background-color: var(--pbi-card);
     border-color: var(--pbi-border);
     color: var(--pbi-text);
 }
 [data-testid="stAppViewContainer"] [data-testid="stDateInputField"] input,
+[data-testid="stSidebar"] [data-testid="stDateInputField"] input,
 [data-testid="stAppViewContainer"] [data-testid="stDateInputField"] span,
+[data-testid="stSidebar"] [data-testid="stDateInputField"] span,
 [data-testid="stAppViewContainer"] [data-testid="stDateInputField"] button,
+[data-testid="stSidebar"] [data-testid="stDateInputField"] button,
 [data-testid="stAppViewContainer"] [data-testid="stSelectbox"] input,
+[data-testid="stSidebar"] [data-testid="stSelectbox"] input,
 [data-testid="stAppViewContainer"] [data-testid="stSelectbox"] span,
+[data-testid="stSidebar"] [data-testid="stSelectbox"] span,
 [data-testid="stAppViewContainer"] [data-testid="stSelectbox"] button,
+[data-testid="stSidebar"] [data-testid="stSelectbox"] button,
 [data-testid="stAppViewContainer"] [data-testid="stMultiSelect"] input,
-[data-testid="stAppViewContainer"] [data-testid="stMultiSelect"] button {
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] input,
+[data-testid="stAppViewContainer"] [data-testid="stMultiSelect"] button,
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] button {
     color: var(--pbi-text);
 }
+[data-testid="stAppViewContainer"] [data-testid="stMultiSelect"] input::placeholder,
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] input::placeholder {
+    color: var(--pbi-muted);
+}
 [data-testid="stAppViewContainer"] [data-testid="stMultiSelectTagsContainer"] [role="button"],
-[data-testid="stAppViewContainer"] [data-baseweb="tag"] {
+[data-testid="stSidebar"] [data-testid="stMultiSelectTagsContainer"] [role="button"],
+[data-testid="stAppViewContainer"] [data-baseweb="tag"],
+[data-testid="stSidebar"] [data-baseweb="tag"] {
     background-color: var(--pbi-accent-solid);
     color: #ffffff;
 }
@@ -495,75 +512,90 @@ def money(v, decimals: int = 0) -> str:
 
 
 # --- 1. Marketing Channels Filter ---
+all_channels = sorted(df_all["channel"].unique())
 channels = st.sidebar.multiselect(
     "Marketing Channel",
-    sorted(df_all["channel"].unique()),
-    default=sorted(df_all["channel"].unique()),
+    all_channels,
+    default=[],
+    placeholder="All Channels (click to filter)",
     key="filter_channels",
 )
+active_channels = channels if channels else all_channels
 
 # --- 2. Campaigns Filter ---
-camp_pool = df_all[df_all["channel"].isin(channels)] if channels else df_all
+camp_pool = df_all[df_all["channel"].isin(active_channels)]
 camp_options = sorted(camp_pool["campaign"].unique())
 campaigns = st.sidebar.multiselect(
     "Campaign",
     camp_options,
-    default=camp_options,
+    default=[],
+    placeholder="All Campaigns (click to filter)",
     key="filter_campaigns",
 )
+active_campaigns = campaigns if campaigns else camp_options
 
 # --- 3. Campaign Type Filter ---
 camp_type_options = sorted(df_all["campaign_type"].dropna().unique()) if "campaign_type" in df_all.columns else []
 camp_types = st.sidebar.multiselect(
     "Campaign Type",
     camp_type_options,
-    default=camp_type_options,
+    default=[],
+    placeholder="All Campaign Types",
     key="filter_camp_types",
 ) if camp_type_options else []
+active_camp_types = camp_types if camp_types else camp_type_options
 
 # --- 4. Location Filter ---
 loc_options = sorted(df_all["location"].dropna().unique()) if "location" in df_all.columns else []
 locations = st.sidebar.multiselect(
     "Location",
     loc_options,
-    default=loc_options,
+    default=[],
+    placeholder="All Locations",
     key="filter_locations",
 ) if loc_options else []
+active_locations = locations if locations else loc_options
 
 # --- 5. Device Type Filter ---
 dev_options = sorted(df_all["device_type"].dropna().unique()) if "device_type" in df_all.columns else []
 devices = st.sidebar.multiselect(
     "Device Type",
     dev_options,
-    default=dev_options,
+    default=[],
+    placeholder="All Devices",
     key="filter_devices",
 ) if dev_options else []
+active_devices = devices if devices else dev_options
 
 # --- 6. Purchase Status Filter ---
 status_options = sorted(df_all["purchase_status"].dropna().unique()) if "purchase_status" in df_all.columns else []
 purchase_statuses = st.sidebar.multiselect(
     "Purchase Status",
     status_options,
-    default=status_options,
+    default=[],
+    placeholder="All Statuses",
     key="filter_purchase_statuses",
 ) if status_options else []
+active_statuses = purchase_statuses if purchase_statuses else status_options
+
+st.sidebar.caption("💡 *Tip: Filters default to 'All'. Click the dropdown arrow to select specific options.*")
 
 start, end = pd.to_datetime(date_range[0]), pd.to_datetime(date_range[1])
 
 # Build mask for current filtered selection
 mask = (
     df_all["date"].between(start, end)
-    & df_all["channel"].isin(channels)
-    & df_all["campaign"].isin(campaigns)
+    & df_all["channel"].isin(active_channels)
+    & df_all["campaign"].isin(active_campaigns)
 )
-if camp_type_options and camp_types:
-    mask &= df_all["campaign_type"].isin(camp_types)
-if loc_options and locations:
-    mask &= df_all["location"].isin(locations)
-if dev_options and devices:
-    mask &= df_all["device_type"].isin(devices)
-if status_options and purchase_statuses:
-    mask &= df_all["purchase_status"].isin(purchase_statuses)
+if camp_type_options:
+    mask &= df_all["campaign_type"].isin(active_camp_types)
+if loc_options:
+    mask &= df_all["location"].isin(active_locations)
+if dev_options:
+    mask &= df_all["device_type"].isin(active_devices)
+if status_options:
+    mask &= df_all["purchase_status"].isin(active_statuses)
 
 df = df_all[mask]
 
@@ -571,17 +603,17 @@ df = df_all[mask]
 span = (end - start).days + 1
 prev_mask = (
     df_all["date"].between(start - pd.Timedelta(days=span), start - pd.Timedelta(days=1))
-    & df_all["channel"].isin(channels)
-    & df_all["campaign"].isin(campaigns)
+    & df_all["channel"].isin(active_channels)
+    & df_all["campaign"].isin(active_campaigns)
 )
-if camp_type_options and camp_types:
-    prev_mask &= df_all["campaign_type"].isin(camp_types)
-if loc_options and locations:
-    prev_mask &= df_all["location"].isin(locations)
-if dev_options and devices:
-    prev_mask &= df_all["device_type"].isin(devices)
-if status_options and purchase_statuses:
-    prev_mask &= df_all["purchase_status"].isin(purchase_statuses)
+if camp_type_options:
+    prev_mask &= df_all["campaign_type"].isin(active_camp_types)
+if loc_options:
+    prev_mask &= df_all["location"].isin(active_locations)
+if dev_options:
+    prev_mask &= df_all["device_type"].isin(active_devices)
+if status_options:
+    prev_mask &= df_all["purchase_status"].isin(active_statuses)
 
 prev = df_all[prev_mask]
 
