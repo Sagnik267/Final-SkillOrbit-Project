@@ -516,8 +516,7 @@ all_channels = sorted(df_all["channel"].unique())
 channels = st.sidebar.multiselect(
     "Marketing Channel",
     all_channels,
-    default=[],
-    placeholder="All Channels (click to filter)",
+    default=all_channels,
     key="filter_channels",
 )
 active_channels = channels if channels else all_channels
@@ -525,11 +524,13 @@ active_channels = channels if channels else all_channels
 # --- 2. Campaigns Filter ---
 camp_pool = df_all[df_all["channel"].isin(active_channels)]
 camp_options = sorted(camp_pool["campaign"].unique())
+if "filter_campaigns" in st.session_state:
+    st.session_state["filter_campaigns"] = [c for c in st.session_state["filter_campaigns"] if c in camp_options]
+
 campaigns = st.sidebar.multiselect(
     "Campaign",
     camp_options,
-    default=[],
-    placeholder="All Campaigns (click to filter)",
+    default=camp_options,
     key="filter_campaigns",
 )
 active_campaigns = campaigns if campaigns else camp_options
@@ -539,8 +540,7 @@ camp_type_options = sorted(df_all["campaign_type"].dropna().unique()) if "campai
 camp_types = st.sidebar.multiselect(
     "Campaign Type",
     camp_type_options,
-    default=[],
-    placeholder="All Campaign Types",
+    default=camp_type_options,
     key="filter_camp_types",
 ) if camp_type_options else []
 active_camp_types = camp_types if camp_types else camp_type_options
@@ -550,8 +550,7 @@ loc_options = sorted(df_all["location"].dropna().unique()) if "location" in df_a
 locations = st.sidebar.multiselect(
     "Location",
     loc_options,
-    default=[],
-    placeholder="All Locations",
+    default=loc_options,
     key="filter_locations",
 ) if loc_options else []
 active_locations = locations if locations else loc_options
@@ -561,8 +560,7 @@ dev_options = sorted(df_all["device_type"].dropna().unique()) if "device_type" i
 devices = st.sidebar.multiselect(
     "Device Type",
     dev_options,
-    default=[],
-    placeholder="All Devices",
+    default=dev_options,
     key="filter_devices",
 ) if dev_options else []
 active_devices = devices if devices else dev_options
@@ -572,13 +570,12 @@ status_options = sorted(df_all["purchase_status"].dropna().unique()) if "purchas
 purchase_statuses = st.sidebar.multiselect(
     "Purchase Status",
     status_options,
-    default=[],
-    placeholder="All Statuses",
+    default=status_options,
     key="filter_purchase_statuses",
 ) if status_options else []
 active_statuses = purchase_statuses if purchase_statuses else status_options
 
-st.sidebar.caption("💡 *Tip: Filters default to 'All'. Click the dropdown arrow to select specific options.*")
+st.sidebar.caption("💡 *Tip: All items are selected by default. Click ✖ on any item to remove it, or click the ⨉ button on the right to clear and pick from the dropdown.*")
 
 start, end = pd.to_datetime(date_range[0]), pd.to_datetime(date_range[1])
 

@@ -58,3 +58,4 @@ print("Date Span:", clean_df["date"].min().strftime("%Y-%m-%d"), "to", clean_df[
 print("\n=== 7. AUTOMATED INSIGHTS SAMPLE ===")
 for i in generate_insights(clean_df)[:5]:
     print(" ", i)
+
